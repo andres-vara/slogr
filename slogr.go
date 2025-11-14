@@ -63,6 +63,23 @@ func GetLevel() slog.Level {
 	return defaultLogger.GetLevel()
 }
 
+// SetDefaultLogger replaces the default logger
+func SetDefaultLogger(logger *Logger) {
+	if logger != nil {
+		defaultLogger = logger
+	}
+}
+
+// SetDefaultHandlerType sets the handler type for the default logger
+func SetDefaultHandlerType(handlerType HandlerType) {
+	defaultLogger.SetHandlerType(handlerType)
+}
+
+// GetDefaultLogger returns the current default logger
+func GetDefaultLogger() *Logger {
+	return defaultLogger
+}
+
 type Logger struct {
 	// level is the minimum level output by this Logger
 	level slog.Level
@@ -171,6 +188,14 @@ func (logger *Logger) GetHandlerType() HandlerType {
 	return logger.handlerType
 }
 
+// SetHandlerType changes the handler type for the logger
+func (logger *Logger) SetHandlerType(handlerType HandlerType) {
+	logger.handlerType = handlerType
+	logger.SetHandler(logger.writerType, handlerType, &slog.HandlerOptions{
+		Level: logger.level,
+	})
+}
+
 // SetCustomHandler allows setting a custom handler
 func (logger *Logger) SetCustomHandler(handler slog.Handler) {
 	if logger.shouldPreficMessageWithLevel {
@@ -223,11 +248,11 @@ func (logger *Logger) Errorf(ctx context.Context, format string, args ...any) {
 }
 
 func (logger *Logger) Fatal(ctx context.Context, msg string, args ...any) {
-	logger.Log(ctx, slog.LevelError+4, msg, args...)
+	logger.Log(ctx, LevelFatal, msg, args...)
 }
 
 func (logger *Logger) Fatalf(ctx context.Context, format string, args ...any) {
-	logger.Logf(ctx, slog.LevelError+4, format, args...)
+	logger.Logf(ctx, LevelFatal, format, args...)
 }
 
 func Log(ctx context.Context, level slog.Level, msg string, args ...any) {
@@ -276,4 +301,46 @@ func Fatal(ctx context.Context, msg string, args ...any) {
 
 func Fatalf(ctx context.Context, format string, args ...any) {
 	defaultLogger.Fatalf(ctx, format, args...)
+}
+
+// Context-free variants using background context
+
+func DebugSimple(msg string, args ...any) {
+	defaultLogger.Debug(context.Background(), msg, args...)
+}
+
+func DebugfSimple(format string, args ...any) {
+	defaultLogger.Debugf(context.Background(), format, args...)
+}
+
+func InfoSimple(msg string, args ...any) {
+	defaultLogger.Info(context.Background(), msg, args...)
+}
+
+func InfofSimple(format string, args ...any) {
+	defaultLogger.Infof(context.Background(), format, args...)
+}
+
+func WarnSimple(msg string, args ...any) {
+	defaultLogger.Warn(context.Background(), msg, args...)
+}
+
+func WarnfSimple(format string, args ...any) {
+	defaultLogger.Warnf(context.Background(), format, args...)
+}
+
+func ErrorSimple(msg string, args ...any) {
+	defaultLogger.Error(context.Background(), msg, args...)
+}
+
+func ErrorfSimple(format string, args ...any) {
+	defaultLogger.Errorf(context.Background(), format, args...)
+}
+
+func FatalSimple(msg string, args ...any) {
+	defaultLogger.Fatal(context.Background(), msg, args...)
+}
+
+func FatalfSimple(format string, args ...any) {
+	defaultLogger.Fatalf(context.Background(), format, args...)
 }
